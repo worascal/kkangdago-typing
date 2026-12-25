@@ -438,9 +438,9 @@ $("typeInput").addEventListener("input",function(){
   renderTarget(val);updateStats();
   if(val===state.target){
     state.completed++;state.correctJamo+=jamoCount(state.target);
-    var gained=100+Math.round(accuracy()/2);state.score+=gained;
+    var speedBonus=Math.round(speed()*accuracy()/100);var gained=100+speedBonus;state.score+=gained;
     beep(990,.12);
-    $("fbMsg").textContent=pick(["완성했어요!","정확해요!","좋아요!","멋져요!"])+" +"+gained+"점";
+    $("fbMsg").textContent=pick(["완성했어요!","정확해요!","좋아요!","멋져요!"])+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+")";
     $("fbMsg").className="msg good";
     $("fbDetail").innerHTML="지금 속도 <b>"+speed()+"타/분</b> · 정확도 <b>"+accuracy()+"%</b> · 최고 기록 <b>"+(getBest(state.level.id)||"-")+(getBest(state.level.id)?"타/분":"")+"</b>";
     updateStats();
