@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://typing.kkangdago.com/sitemap.xml
