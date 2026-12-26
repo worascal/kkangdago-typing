@@ -696,7 +696,13 @@ function startLevel(id,unitName){
 function goHome(){stopTimer();$("overlay").classList.remove("on");$("game").classList.remove("on");$("home").style.display="";renderLevels();window.scrollTo(0,0);}
 function nextTarget(){
   if(!state.queue.length)state.queue=shuffle(state.level.pool);
-  state.target=state.queue.pop();state.prevValue="";
+  var prevTarget=state.target;
+  state.target=state.queue.pop();
+  if(state.target===prevTarget&&state.queue.length){
+    var swapIdx=Math.floor(Math.random()*state.queue.length),swapTmp=state.queue[swapIdx];
+    state.queue[swapIdx]=state.target;state.target=swapTmp;
+  }
+  state.prevValue="";
   $("qLabel").textContent=state.level.topics;
   renderTarget("");
   var inp=$("typeInput");inp.value="";inp.disabled=false;
