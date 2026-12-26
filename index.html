@@ -816,7 +816,7 @@ renderLevels();
 
 </script>
 <script>
-/* ================= ranking (Supabase, nickname + device id, no login) ================= */
+/* ================= ranking v2 (nickname + unit top, 2026-12-26) ================= */
 var SB_URL="https://ustqxqhdnwtqioljobyd.supabase.co";
 var SB_KEY="sb_publishable_fVwg5dmS-RJJRJQopPrhaw_3BfN6hRn";
 var KK_SUBJECT="typing";
@@ -847,14 +847,25 @@ function kkDeviceId(){
 }
 function kkGrade(){ var g=parseInt(kkStoreGet("kk-grade"),10); return (g>=1&&g<=7)?g:0; }
 function kkNickname(){ return kkStoreGet("kk-nickname"); }
-function kkGradeRange(){
-  if(!state.level||KK_GRADE_RULE==="none") return null;
+function kkRangeForId(id){
+  if(KK_GRADE_RULE==="none") return null;
   if(KK_GRADE_RULE==="history"){
     var map={h1:[1,2],h2:[1,2],h3:[3,4],h4:[3,4],h5:[5,5],h6:[6,6]};
-    return map[state.level.id]||null;
+    return map[id]||null;
   }
-  var g=state.level.grade||parseInt(state.level.id,10);
+  var g=parseInt(id,10);
   return g?[g,g]:null;
+}
+function kkGradeRange(){
+  if(!state.level) return null;
+  if(KK_GRADE_RULE!=="history"&&KK_GRADE_RULE!=="none"&&state.level.grade) return [state.level.grade,state.level.grade];
+  return kkRangeForId(state.level.id);
+}
+function kkBaseFilter(levelId,unit){
+  var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(levelId)+"&unit=eq."+encodeURIComponent(unit);
+  var r=kkRangeForId(levelId);
+  if(r) base+="&player_grade="+(r[0]===r[1]?"eq."+r[0]:"in.("+r[0]+","+r[1]+")");
+  return base;
 }
 function kkPractice(){
   var r=kkGradeRange(); if(!r||!kkGrade()) return false;
@@ -887,7 +898,17 @@ function recordBest(){
 function renderBanner(){
   var banner=document.getElementById("bestBanner"); if(!banner) return;
   var best=Math.max(state.bestScore||0,state.score||0);
+  var nick=kkNickname();
+  var nickLine=nick?'<div class="rank-nick">👤 내 닉네임: <b>'+kkEsc(nick)+'</b> 님 · <button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button></div>':"";
   var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";
+  var topLine="";
+  if(state.level){
+    if(state.topKey===kkRankKey()&&state.topLoaded&&!state.topError){
+      topLine=state.top?("🥇 이 단원 1위 <b>"+fmt(state.top.score)+"점</b> ("+kkEsc(state.top.nickname)+")"+(nick&&state.top.nickname===nick?" · 내 기록이에요":"")):"🥇 이 단원 1위 기록 없음 · 첫 기록에 도전해요";
+    }else if(state.topKey===kkRankKey()&&state.topError){
+      topLine="🥇 이 단원 1위 불러오지 못했어요";
+    }else topLine="🥇 이 단원 1위 불러오는 중…";
+  }
   var line2="";
   if(kkPractice()){
     line2=kkChallenge()?"도전 모드예요. 점수는 1.2배지만 순위는 자기 학년 단계에서만 올라가요":"연습 모드예요. 순위는 자기 학년 단계에서만 올라가요";
@@ -897,21 +918,70 @@ function renderBanner(){
       line2="⬆️ "+(state.rank.rank-1)+"위 "+kkEsc(state.rank.nextName)+"("+fmt(state.rank.nextScore)+"점)까지 <b>"+fmt(state.rank.nextScore-state.bestScore+1)+"점</b> 남았어요";
     else if(state.rank.total>1) line2="👑 현재 1등이에요. 기록을 지켜보세요!";
     else line2="👑 이 단계 첫 기록이에요!";
-  }else if(!kkNickname()){
+  }else if(!nick){
     line2='<button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 정하고 내 순위 보기</button>';
   }else if(!state.bestScore){
     line2="기록을 세우면 순위가 떠요";
   }else{
     line2="순위 불러오는 중…";
   }
-  if(kkNickname()&&line2) line2+=' · <button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button>';
-  banner.innerHTML=line1+(line2?'<div class="rank-line">'+line2+"</div>":"");
+  banner.innerHTML=nickLine+line1+(topLine?'<div class="rank-line rank-top">'+topLine+"</div>":"")+(line2?'<div class="rank-line">'+line2+"</div>":"");
+}
+function fetchTop(force){
+  if(!state.level) return Promise.resolve();
+  var key=kkRankKey();
+  if(!force&&state.topKey===key&&state.topLoaded&&!state.topError){ renderBanner(); return Promise.resolve(); }
+  return sbFetch("scores?select=nickname,score&"+kkBaseFilter(state.level.id,kkUnit())+"&order=score.desc&limit=1")
+    .then(function(res){ if(!res.ok) throw new Error("top"); return res.json(); })
+    .then(function(rows){
+      if(kkRankKey()!==key) return;
+      state.top=(rows&&rows[0])||null; state.topKey=key; state.topLoaded=true; state.topError=false;
+      renderBanner();
+    }).catch(function(){
+      if(kkRankKey()!==key) return;
+      state.top=null; state.topKey=key; state.topLoaded=true; state.topError=true;
+      renderBanner();
+    });
+}
+var kkUnitTops=null, kkUnitTopsAt=0;
+function kkPaintUnitTops(){
+  var host=document.getElementById("levels"); if(!host) return;
+  Array.prototype.forEach.call(host.querySelectorAll(".challenge"),function(btn){
+    var levelId=btn.getAttribute("data-level"), unit=btn.getAttribute("data-unit")||"전체";
+    var row=btn.parentNode, span=row?row.querySelector("span"):null; if(!span) return;
+    var old=span.querySelector(".kk-unit-top"); if(old) old.remove();
+    var mine=0; try{ mine=Number(localStorage.getItem("kk-best-"+KK_SUBJECT+"-"+levelId+"-"+unit))||0; }catch(e){}
+    var top=kkUnitTops?kkUnitTops[levelId+"|"+unit]:null;
+    if(!mine&&!top) return;
+    var parts=[];
+    if(mine) parts.push("내 최고 "+fmt(mine)+"점");
+    if(top) parts.push("1위 "+fmt(top.score)+"점 ("+top.nickname+")");
+    var em=document.createElement("em"); em.className="kk-unit-top"; em.textContent=parts.join(" · ");
+    span.appendChild(em);
+  });
+}
+function kkDecorateUnits(force){
+  kkPaintUnitTops();
+  if(!force&&kkUnitTops&&Date.now()-kkUnitTopsAt<15000) return;
+  if(kkDecorateUnits.busy) return;
+  kkDecorateUnits.busy=true;
+  sbFetch("scores?select=level,unit,nickname,score,player_grade&subject=eq."+KK_SUBJECT+"&order=score.desc&limit=1000")
+    .then(function(res){ if(!res.ok) throw new Error("tops"); return res.json(); })
+    .then(function(rows){
+      var tops={};
+      (rows||[]).forEach(function(r){
+        var range=kkRangeForId(r.level);
+        if(range&&(r.player_grade<range[0]||r.player_grade>range[1])) return;
+        var k=r.level+"|"+r.unit;
+        if(!tops[k]) tops[k]={nickname:r.nickname,score:r.score};
+      });
+      kkUnitTops=tops; kkUnitTopsAt=Date.now(); kkPaintUnitTops();
+    }).catch(function(){}).then(function(){ kkDecorateUnits.busy=false; });
 }
 function fetchRank(){
   if(!state.level||!state.bestScore||!kkNickname()){ renderBanner(); return Promise.resolve(); }
-  var key=kkRankKey(), r=kkGradeRange();
-  var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(state.level.id)+"&unit=eq."+encodeURIComponent(kkUnit());
-  if(r) base+="&player_grade="+(r[0]===r[1]?"eq."+r[0]:"in.("+r[0]+","+r[1]+")");
+  var key=kkRankKey();
+  var base=kkBaseFilter(state.level.id,kkUnit());
   return Promise.all([
     sbCount(base+"&score=gt."+state.bestScore),
     sbCount(base),
@@ -935,10 +1005,11 @@ function submitScore(){
     method:"POST",
     headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
     body:JSON.stringify(row)
-  }).then(function(){ return fetchRank(); }).catch(function(){});
+  }).then(function(){ kkUnitTopsAt=0; fetchTop(true); kkDecorateUnits(true); return fetchRank(); }).catch(function(){});
 }
 function syncRank(){
   if(!state.level) return;
+  fetchTop();
   if(kkNickname()&&state.bestScore>0) submitScore();
   else fetchRank();
 }
@@ -1013,6 +1084,11 @@ function askNickname(manual,context){
   ".best-banner b{font-variant-numeric:tabular-nums}"+
   ".best-banner .rank-line{font-size:clamp(15px,4vw,19px);margin-top:2px}"+
   ".best-banner .rank-btn{font-family:inherit;font-size:inherit;background:transparent;border:0;border-bottom:2px dashed currentColor;color:inherit;cursor:pointer;padding:0}"+
+  ".best-banner{box-sizing:border-box;max-width:100%;overflow-wrap:break-word;word-break:keep-all}"+
+  ".best-banner .rank-nick{font-size:clamp(16px,4.5vw,20px);line-height:1.3;margin-bottom:2px;overflow-wrap:anywhere}"+
+  ".best-banner .rank-top{font-size:clamp(15px,4vw,18px)}"+
+  ".unit span{flex-wrap:wrap}"+
+  ".unit .kk-unit-top{flex:1 0 100%;font-style:normal;font-size:12px;font-weight:700;color:#667998;line-height:1.35}"+
   ".nick-modal{position:fixed;inset:0;background:rgba(20,24,40,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}"+
   ".nick-card{background:#fff;border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3)}"+
   ".nick-title{font-family:\"Jua\",sans-serif;font-size:26px;margin-bottom:6px}"+
@@ -1045,10 +1121,15 @@ var kkFromHistory=false;
     origStart(id,unit);
     state.bestKey="kk-best-"+KK_SUBJECT+"-"+state.level.id+"-"+kkUnit();
     try{ state.bestScore=Number(localStorage.getItem(state.bestKey))||0; }catch(e){ state.bestScore=0; }
-    state.rank=null; state.rankKey="";
+    state.rank=null; state.rankKey=""; state.top=null; state.topKey=""; state.topLoaded=false; state.topError=false;
     updateStats();
     syncRank();
   };
+  if(typeof renderLevels==="function"){
+    var origRenderLevels=renderLevels;
+    renderLevels=function(){ origRenderLevels(); kkDecorateUnits(); };
+  }
+  kkDecorateUnits();
   var origUpdate=updateStats;
   updateStats=function(){ origUpdate(); renderBanner(); };
   if(typeof onCorrect==="function"){
@@ -1104,6 +1185,7 @@ var kkFromHistory=false;
         history.back();
       }else{
         recordBest();
+        setTimeout(function(){ kkDecorateUnits(true); },0);
       }
     },true);
   });
@@ -1127,6 +1209,7 @@ var kkFromHistory=false;
     }else if(game&&game.classList.contains("on")){
       recordBest();
       origGoHome();
+      kkDecorateUnits(true);
     }
   });
   if(!(kkNickname()&&kkGrade())){
