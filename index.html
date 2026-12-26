@@ -474,5 +474,329 @@ Array.prototype.forEach.call(document.querySelectorAll(".timer-seg button"),func
 renderLevels();
 
 </script>
+<script>
+/* ================= ranking (Supabase, nickname + device id, no login) ================= */
+var SB_URL="https://ustqxqhdnwtqioljobyd.supabase.co";
+var SB_KEY="sb_publishable_fVwg5dmS-RJJRJQopPrhaw_3BfN6hRn";
+var KK_SUBJECT="typing";
+var KK_GRADE_RULE="none"; /* "grade" | "history" | "none" */
+function kkCookieGet(name){
+  var m=document.cookie.match(new RegExp("(?:^|; )"+name.replace(/[.*+?^${}()|[\]\\]/g,"\\$&")+"=([^;]*)"));
+  return m?decodeURIComponent(m[1]):"";
+}
+function kkCookieSet(name,value){
+  try{ document.cookie=name+"="+encodeURIComponent(value)+"; Domain=.kkangdago.com; Path=/; Max-Age=31536000; SameSite=Lax"; }catch(e){}
+}
+function kkStoreGet(key){
+  var v=kkCookieGet(key);
+  if(v) return v;
+  try{ v=localStorage.getItem(key)||""; }catch(e){ v=""; }
+  if(v) kkCookieSet(key,v);
+  return v;
+}
+function kkStoreSet(key,value){
+  kkCookieSet(key,value);
+  try{ localStorage.setItem(key,value); }catch(e){}
+}
+function kkDeviceId(){
+  var id=kkStoreGet("kk-device-id");
+  if(!id){ id=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():"d"+Date.now()+Math.random().toString(36).slice(2,12);
+    kkStoreSet("kk-device-id",id); }
+  return id;
+}
+function kkGrade(){ var g=parseInt(kkStoreGet("kk-grade"),10); return (g>=1&&g<=7)?g:0; }
+function kkNickname(){ return kkStoreGet("kk-nickname"); }
+function kkGradeRange(){
+  if(!state.level||KK_GRADE_RULE==="none") return null;
+  if(KK_GRADE_RULE==="history"){
+    var map={h1:[1,2],h2:[1,2],h3:[3,4],h4:[3,4],h5:[5,5],h6:[6,6]};
+    return map[state.level.id]||null;
+  }
+  var g=state.level.grade||parseInt(state.level.id,10);
+  return g?[g,g]:null;
+}
+function kkPractice(){
+  var r=kkGradeRange(); if(!r||!kkGrade()) return false;
+  return kkGrade()<r[0]||kkGrade()>r[1];
+}
+function kkChallenge(){
+  var r=kkGradeRange(); return !!(r&&kkGrade()&&kkGrade()<r[0]);
+}
+function kkUnit(){ return KK_SUBJECT==="eng"?(state.level?state.level.topics:""):"전체"; }
+function kkEsc(s){ return String(s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c];}); }
+function kkRankKey(){ return state.level?KK_SUBJECT+"|"+state.level.id+"|"+kkUnit():""; }
+function sbFetch(path,opts){
+  opts=opts||{};
+  opts.headers=Object.assign({apikey:SB_KEY,Authorization:"Bearer "+SB_KEY,"Content-Type":"application/json"},opts.headers||{});
+  return fetch(SB_URL+"/rest/v1/"+path,opts);
+}
+function sbCount(filter){
+  return sbFetch("scores?select=id&"+filter,{headers:{Prefer:"count=exact",Range:"0-0"}})
+    .then(function(r){ var cr=r.headers.get("content-range")||""; var n=Number(cr.split("/")[1]); return isNaN(n)?null:n; });
+}
+function recordBest(){
+  if(state.level&&state.score>state.bestScore){
+    state.bestScore=state.score;
+    try{ localStorage.setItem(state.bestKey,String(state.bestScore)); }catch(e){}
+    maybeSubmitScore();
+    return true;
+  }
+  return false;
+}
+function renderBanner(){
+  var banner=document.getElementById("bestBanner"); if(!banner) return;
+  var best=Math.max(state.bestScore||0,state.score||0);
+  var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";
+  var line2="";
+  if(kkPractice()){
+    line2=kkChallenge()?"도전 모드예요. 점수는 1.2배지만 순위는 자기 학년 단계에서만 올라가요":"연습 모드예요. 순위는 자기 학년 단계에서만 올라가요";
+  }else if(state.rank && state.rankKey===kkRankKey()){
+    line1+=" · <b>"+state.rank.rank+"위</b> / 전체 "+fmt(Math.max(state.rank.total,state.rank.rank))+"명";
+    if(state.rank.nextScore!=null)
+      line2="⬆️ "+(state.rank.rank-1)+"위 "+kkEsc(state.rank.nextName)+"("+fmt(state.rank.nextScore)+"점)까지 <b>"+fmt(state.rank.nextScore-state.bestScore+1)+"점</b> 남았어요";
+    else if(state.rank.total>1) line2="👑 현재 1등이에요. 기록을 지켜보세요!";
+    else line2="👑 이 단계 첫 기록이에요!";
+  }else if(!kkNickname()){
+    line2='<button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 정하고 내 순위 보기</button>';
+  }else if(!state.bestScore){
+    line2="기록을 세우면 순위가 떠요";
+  }else{
+    line2="순위 불러오는 중…";
+  }
+  if(kkNickname()&&line2) line2+=' · <button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button>';
+  banner.innerHTML=line1+(line2?'<div class="rank-line">'+line2+"</div>":"");
+}
+function fetchRank(){
+  if(!state.level||!state.bestScore||!kkNickname()){ renderBanner(); return Promise.resolve(); }
+  var key=kkRankKey(), r=kkGradeRange();
+  var base="subject=eq."+KK_SUBJECT+"&level=eq."+encodeURIComponent(state.level.id)+"&unit=eq."+encodeURIComponent(kkUnit());
+  if(r) base+="&player_grade="+(r[0]===r[1]?"eq."+r[0]:"in.("+r[0]+","+r[1]+")");
+  return Promise.all([
+    sbCount(base+"&score=gt."+state.bestScore),
+    sbCount(base),
+    sbFetch("scores?select=nickname,score&"+base+"&score=gt."+state.bestScore+"&order=score.asc&limit=1")
+      .then(function(res){ return res.ok?res.json():[]; })
+  ]).then(function(res){
+    if(kkRankKey()!==key) return;
+    var greater=res[0], total=res[1], next=(res[2]&&res[2][0])||null;
+    if(greater==null) return;
+    state.rank={rank:greater+1,total:total||0,nextName:next?next.nickname:"",nextScore:next?next.score:null};
+    state.rankKey=key;
+    renderBanner();
+  }).catch(function(){});
+}
+function submitScore(){
+  if(!state.level||!state.bestScore||!kkNickname()||!kkGrade()){ renderBanner(); return Promise.resolve(); }
+  var row={device_id:kkDeviceId(),nickname:kkNickname(),subject:KK_SUBJECT,
+    level:state.level.id,unit:kkUnit(),score:state.bestScore,
+    streak:Math.min(state.bestStreak||0,10),player_grade:kkGrade(),updated_at:new Date().toISOString()};
+  return sbFetch("scores?on_conflict=device_id,subject,level,unit",{
+    method:"POST",
+    headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+    body:JSON.stringify(row)
+  }).then(function(){ return fetchRank(); }).catch(function(){});
+}
+function syncRank(){
+  if(!state.level) return;
+  if(kkNickname()&&state.bestScore>0) submitScore();
+  else fetchRank();
+}
+function maybeSubmitScore(){
+  if(!state.level||!state.bestScore) return;
+  if(kkNickname()&&kkGrade()){ submitScore(); return; }
+  var asked=false;
+  try{ asked=sessionStorage.getItem("kk-nick-asked-record")==="1"; }catch(e){}
+  var game=document.getElementById("game");
+  if(!asked && game && game.classList.contains("on")) askNickname(false,"record");
+  renderBanner();
+}
+var KK_BAD=["시발","씨발","병신","개새","좆","존나","fuck","shit","bitch"];
+function askNickname(manual,context){
+  if(document.getElementById("nickModal")) return;
+  var wrap=document.createElement("div");
+  wrap.id="nickModal"; wrap.className="nick-modal";
+  wrap.innerHTML='<div class="nick-card"><div class="nick-title">닉네임을 정해주세요</div>'+
+    '<p>순위에 이 이름이 떠요. 로그인 없이 한 번만 정하면 돼요.</p>'+
+    '<input id="nickInput" maxlength="12" autocomplete="off" />'+
+    '<div class="nick-grade-label">내 학년</div><div class="nick-grades" id="nickGrades">'+
+    [1,2,3,4,5,6].map(function(g){return '<button type="button" data-grade="'+g+'">'+g+'학년</button>';}).join("")+
+    '<button type="button" data-grade="7">성인</button></div>'+
+    '<div class="nick-err" id="nickErr"></div>'+
+    '<div class="nick-btns"><button type="button" id="nickLater">나중에</button>'+
+    '<button type="button" id="nickOk" class="nick-ok">시작하기</button></div></div>';
+  document.body.appendChild(wrap);
+  var input=document.getElementById("nickInput");
+  input.value=kkNickname();
+  var selGrade=kkGrade();
+  var gradeBtns=wrap.querySelectorAll("#nickGrades button");
+  function paintGrades(){ gradeBtns.forEach(function(b){ b.classList.toggle("sel",parseInt(b.getAttribute("data-grade"),10)===selGrade); }); }
+  gradeBtns.forEach(function(b){ b.onclick=function(){ selGrade=parseInt(b.getAttribute("data-grade"),10); paintGrades(); }; });
+  paintGrades();
+  setTimeout(function(){ input.focus(); },50);
+  function close(){ wrap.remove(); }
+  document.getElementById("nickLater").onclick=function(){
+    try{ sessionStorage.setItem("kk-nick-asked-"+(context||"manual"),"1"); }catch(e){}
+    close(); renderBanner();
+  };
+  document.getElementById("nickOk").onclick=function(){
+    var name=input.value.trim().replace(/\s+/g," ");
+    var err=document.getElementById("nickErr");
+    if(!name){ err.textContent="이름을 입력해주세요."; return; }
+    if(!selGrade){ err.textContent="학년을 골라주세요."; return; }
+    var low=name.toLowerCase();
+    for(var i=0;i<KK_BAD.length;i++) if(low.indexOf(KK_BAD[i])>=0){ err.textContent="다른 이름으로 정해주세요."; return; }
+    err.textContent="이름 확인 중…";
+    sbFetch("profiles?select=device_id&nickname=eq."+encodeURIComponent(name))
+      .then(function(r){ return r.ok?r.json():[]; })
+      .then(function(rows){
+        if(rows.length&&rows[0].device_id!==kkDeviceId()){ err.textContent="이미 쓰는 이름이에요. 다른 이름으로 정해주세요."; return null; }
+        return sbFetch("profiles?on_conflict=device_id",{method:"POST",
+          headers:{Prefer:"resolution=merge-duplicates,return=minimal"},
+          body:JSON.stringify({device_id:kkDeviceId(),nickname:name,grade:selGrade,updated_at:new Date().toISOString()})});
+      })
+      .then(function(r){
+        if(!r) return;
+        if(r.status===409){ err.textContent="이미 쓰는 이름이에요. 다른 이름으로 정해주세요."; return; }
+        kkStoreSet("kk-nickname",name); kkStoreSet("kk-grade",String(selGrade));
+        close();
+        if(state.bestScore>0) submitScore(); else renderBanner();
+      })
+      .catch(function(){ err.textContent="연결이 안 돼요. 잠시 뒤 다시 해주세요."; });
+  };
+  input.addEventListener("keydown",function(e){ if(e.key==="Enter") document.getElementById("nickOk").click(); });
+}
+/* 배너 + 스타일 주입 */
+(function(){
+  var style=document.createElement("style");
+  style.textContent=".best-banner{text-align:center;font-family:\"Jua\",sans-serif;font-size:clamp(24px,6vw,32px);line-height:1.25;color:var(--ink,#222);background:var(--yellow,#ffd94d);border-radius:18px;padding:10px 16px;margin:0 0 12px;box-shadow:var(--shadow,0 4px 14px rgba(0,0,0,.12))}"+
+  ".best-banner b{font-variant-numeric:tabular-nums}"+
+  ".best-banner .rank-line{font-size:clamp(15px,4vw,19px);margin-top:2px}"+
+  ".best-banner .rank-btn{font-family:inherit;font-size:inherit;background:transparent;border:0;border-bottom:2px dashed currentColor;color:inherit;cursor:pointer;padding:0}"+
+  ".nick-modal{position:fixed;inset:0;background:rgba(20,24,40,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}"+
+  ".nick-card{background:#fff;border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3)}"+
+  ".nick-title{font-family:\"Jua\",sans-serif;font-size:26px;margin-bottom:6px}"+
+  ".nick-card p{margin:0 0 14px;color:#555;font-size:15px}"+
+  ".nick-card input{width:100%;box-sizing:border-box;font-size:20px;text-align:center;padding:12px;border:2px solid #ddd;border-radius:14px}"+
+  ".nick-err{color:#d33;font-size:14px;min-height:20px;margin-top:6px}"+
+  ".nick-btns{display:flex;gap:10px;margin-top:8px}"+
+  ".nick-btns button{flex:1;font-family:\"Jua\",sans-serif;font-size:17px;padding:12px;border:0;border-radius:14px;background:#eee;cursor:pointer}"+
+  ".nick-btns .nick-ok{background:var(--yellow,#ffd94d)}"+
+  ".nick-grade-label{margin:14px 0 8px;font-weight:700;font-size:14px}"+
+  ".nick-grades{display:flex;flex-wrap:wrap;gap:6px}"+
+  ".nick-grades button{flex:1 1 22%;padding:10px 0;border:2px solid #d8dee9;border-radius:10px;background:#fff;font-weight:700;cursor:pointer}"+
+  ".nick-grades button.sel{border-color:#3a86ff;background:#e8f1ff;color:#1c5fd6}";
+  document.head.appendChild(style);
+  var q=document.getElementById("qCard");
+  if(q&&!document.getElementById("bestBanner")){
+    var banner=document.createElement("div");
+    banner.className="best-banner"; banner.id="bestBanner";
+    banner.innerHTML="🏆 최고점수 <b>0점</b>";
+    q.parentNode.insertBefore(banner,q);
+  }
+})();
+/* 엔진 훅 연결 */
+var kkFromHistory=false;
+(function(){
+  var origStart=startLevel;
+  startLevel=function(id,unit){
+    if(!kkFromHistory) history.pushState({kkGame:true,level:id,unit:unit?unit.name:""},"","#"+id);
+    kkFromHistory=false;
+    origStart(id,unit);
+    state.bestKey="kk-best-"+KK_SUBJECT+"-"+state.level.id+"-"+kkUnit();
+    try{ state.bestScore=Number(localStorage.getItem(state.bestKey))||0; }catch(e){ state.bestScore=0; }
+    state.rank=null; state.rankKey="";
+    updateStats();
+    syncRank();
+  };
+  var origUpdate=updateStats;
+  updateStats=function(){ origUpdate(); renderBanner(); };
+  if(typeof onCorrect==="function"){
+    var origCorrect=onCorrect;
+    onCorrect=function(){
+      var before=state.score;
+      origCorrect();
+      if(kkChallenge()&&state.score>before){
+        var extra=Math.round((state.score-before)*0.2);
+        state.score+=extra;
+        var fb=document.getElementById("fbDetail");
+        if(fb) fb.innerHTML+=" 위 학년 도전 보너스 +"+extra+"점!";
+        updateStats();
+      }
+    };
+  }
+  if(typeof onWrong==="function"){
+    var origWrong=onWrong;
+    onWrong=function(timeout){
+      var runScore=state.score, isBest=recordBest();
+      origWrong(timeout);
+      state.score=0; state.correct=0;
+      var fb=document.getElementById("fbDetail");
+      if(fb) fb.innerHTML+=" 이번 도전 <b>"+fmt(runScore)+"점</b>"+(isBest&&runScore>0?" 최고 기록이에요!":" (최고 "+fmt(state.bestScore)+"점)")+" 점수는 0점부터 다시 시작해요.";
+      updateStats();
+    };
+  }
+  if(typeof celebrate==="function"){
+    var origCelebrate=celebrate;
+    celebrate=function(){
+      var isBest=recordBest();
+      origCelebrate();
+      var ct=document.getElementById("celebText");
+      if(ct) ct.innerHTML+=(isBest?"<br />최고 기록이에요!":"<br />최고 기록은 "+fmt(state.bestScore)+"점이에요.");
+      updateStats();
+    };
+  }
+  if(typeof finish==="function"){
+    var origFinish=finish;
+    finish=function(title){
+      origFinish(title);
+      recordBest();
+      updateStats();
+    };
+  }
+  var origGoHome=goHome;
+  ["backBtn","changeBtn"].forEach(function(bid){
+    var btn=document.getElementById(bid);
+    if(!btn) return;
+    btn.addEventListener("click",function(e){
+      if(history.state&&history.state.kkGame){
+        e.preventDefault(); e.stopImmediatePropagation();
+        history.back();
+      }else{
+        recordBest();
+      }
+    },true);
+  });
+  var again=document.getElementById("againBtn");
+  if(again&&KK_SUBJECT!=="typing") again.addEventListener("click",function(){
+    state.score=0; state.correct=0; updateStats();
+  });
+  window.addEventListener("popstate",function(e){
+    var game=document.getElementById("game");
+    if(e.state&&e.state.kkGame){
+      if(game&&!game.classList.contains("on")){
+        kkFromHistory=true;
+        if(KK_SUBJECT==="eng"){
+          var lv=null,un=null;
+          LEVELS.forEach(function(l,i){ if(l.id===e.state.level){ lv=l; un=stages[i].filter(function(u){return u.name===e.state.unit;})[0]||stages[i][0]; } });
+          if(lv&&un) startLevel(lv.id,un);
+        }else{
+          startLevel(e.state.level);
+        }
+      }
+    }else if(game&&game.classList.contains("on")){
+      recordBest();
+      origGoHome();
+    }
+  });
+  if(!(kkNickname()&&kkGrade())){
+    var asked=false;
+    try{ asked=sessionStorage.getItem("kk-nick-asked-home")==="1"; }catch(e){}
+    if(!asked) setTimeout(function(){
+      var game=document.getElementById("game");
+      if(!game||!game.classList.contains("on")) askNickname(false,"home");
+    },600);
+  }
+})();
+</script>
 </body>
 </html>
