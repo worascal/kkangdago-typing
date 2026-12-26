@@ -1,4 +1,5 @@
 <!doctype html>
+<!-- kk-meme-text v2 2026-12-26 -->
 <html lang="ko">
 <head>
 <meta name="naver-site-verification" content="2892bd3f3f6d143ceccdb5ea28bf4fd2a92ab7a4" />
@@ -219,6 +220,8 @@
   }
   .celebrate .trophy{font-size:60px; line-height:1}
   .celebrate h2{font-family:"Jua",sans-serif; font-weight:400; font-size:34px; margin:12px 0 8px}
+  /* kk-meme-text v2 (text only, no voice) */
+  .celebrate .meme-big{font-family:"Jua",sans-serif; font-size:48px; line-height:1.15; color:var(--accent); margin:10px 0 0}
   .celebrate p{color:var(--sub); font-weight:600; line-height:1.65; margin:0 0 20px}
   .celebrate .row{display:flex; gap:10px; justify-content:center; flex-wrap:wrap}
   .celebrate button{border-radius:16px; padding:12px 22px; font-family:"Jua",sans-serif; font-size:19px; border:0}
@@ -637,6 +640,7 @@ thead tr:first-child th:first-child{background:var(--accent);color:#fff}
 <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="celebTitle">
   <div class="celebrate">
     <div class="trophy" aria-hidden="true">🏆</div>
+    <div class="meme-big" id="memeBig">줴줴이야~</div>
     <h2 id="celebTitle">10개 완성 성공!</h2>
     <p id="celebText"></p>
     <div class="row">
@@ -770,6 +774,7 @@ function finish(title){
   $("bestV").textContent=best?best+"타/분":"-";
   beep(880,.15);setTimeout(function(){beep(1318,.25);},130);
   $("celebTitle").textContent=title;
+  $("memeBig").textContent=state.completed>=10?"줴줴이야~":"L을 가져가~~ 줴줴이야~";
   $("celebText").innerHTML=state.level.badge+" 단계에서 <b>"+state.completed+"개</b>를 완성했어요.<br />속도 <b>"+sp+"타/분</b> · 정확도 <b>"+acc+"%</b> · 점수 <b>"+fmt(state.score)+"점</b>"+(isBest?"<br />새 최고 기록이에요! 🎉":(best?"<br />최고 기록은 "+best+"타/분이에요.":""));
   $("overlay").classList.add("on");
   var colors=["#ff6b5e","#ffc93c","#2ec4a6","#3a86ff","#e5488c"];
@@ -787,11 +792,19 @@ $("typeInput").addEventListener("input",function(){
   }
   state.prevValue=val;
   renderTarget(val);updateStats();
+  var wrongNow=0;for(var wi=0;wi<Math.min(val.length,state.target.length);wi++)if(val[wi]!==state.target[wi])wrongNow++;
+  if(val!==state.target&&wrongNow>=3){
+    $("fbMsg").textContent="L을 가져가~~ 줴줴이야~";$("fbMsg").className="msg bad";
+    $("fbDetail").innerHTML="틀린 글자가 <b>"+wrongNow+"개</b>예요 · 정확도 <b>"+accuracy()+"%</b> · 천천히 정확하게 쳐보세요.";
+  }else if(val!==state.target&&$("fbMsg").textContent.indexOf("L을 가져가")>=0){
+    $("fbMsg").textContent="";$("fbMsg").className="msg";
+    $("fbDetail").textContent="글을 다 치면 자동으로 다음 글이 나와요.";
+  }
   if(val===state.target){
     state.completed++;state.correctJamo+=jamoCount(state.target);
     var speedBonus=Math.round(speed()*accuracy()/100);var gained=100+speedBonus;state.score+=gained;
     beep(990,.12);
-    $("fbMsg").textContent=pick(["완성했어요!","정확해요!","좋아요!","멋져요!"])+" +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+")";
+    $("fbMsg").textContent=pick(["완성했어요!","정확해요!","좋아요!","멋져요!"])+" 줴줴이야~ +"+gained+"점 (기본 100 + 속도 보너스 "+speedBonus+")";
     $("fbMsg").className="msg good";
     $("fbDetail").innerHTML="지금 속도 <b>"+speed()+"타/분</b> · 정확도 <b>"+accuracy()+"%</b> · 최고 기록 <b>"+(getBest(state.level.id)||"-")+(getBest(state.level.id)?"타/분":"")+"</b>";
     updateStats();
