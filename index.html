@@ -18,9 +18,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light" />
 <meta name="theme-color" content="#fffaf1" />
-<script>/* kk-time-theme 2026-12-27: 07~19시 라이트, 그 외 다크 (기기 다크모드 무관, 로컬 시각 기준) */
-(function(){var L='#fffaf1',D='#141b2c';function apply(){var h=new Date().getHours(),t=(h>=7&&h<19)?'light':'dark',d=document.documentElement;if(d.getAttribute('data-kk-theme')!==t)d.setAttribute('data-kk-theme',t);d.style.colorScheme=t;d.style.backgroundColor=(t==='dark'?D:L);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',t);var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',t==='dark'?D:L);}apply();setInterval(apply,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)apply();});})();
-</script>
 <title>초등 끝말잇기 게임 | 컴퓨터 단어 잇기 대결 – 깡다고</title>
 <meta name="description" content="초등 끝말잇기 게임이에요. 컴퓨터와 번갈아 단어를 잇는 대결을 학년별로 무료로 즐기고 최고 기록과 랭킹에 도전하세요." />
 <link rel="canonical" href="https://typing.kkangdago.com/" />
@@ -40,11 +37,6 @@
     --good:#1a9e6b; --bad:#e5484d; --shadow:0 6px 0 rgba(34,48,74,.12);
     --grid:rgba(58,134,255,.07);
   }
-  /* kk-time-theme: 기존 기기 다크 규칙을 시간 기준 밤 테마로 변환 */
-html[data-kk-theme="dark"]{
-      --bg:#141b2c; --paper:#1d2740; --ink:#eef2fb; --sub:#a9b6cf; --line:#31405f;
-      --navy:#9db9ea; --shadow:0 6px 0 rgba(0,0,0,.35); --grid:rgba(140,175,255,.06);
-    }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html{scroll-behavior:smooth}
   body{
@@ -118,7 +110,6 @@ html[data-kk-theme="dark"]{
     font-size:13.5px; font-weight:800; color:var(--sub); min-height:36px;
   }
   .timer-seg button.sel{background:var(--navy); color:#fff}
-  html[data-kk-theme="dark"] .timer-seg button.sel{color:#141b2c}
   .sound-btn{
     background:var(--paper); border:2px solid var(--line); border-radius:999px;
     width:44px; height:44px; font-size:18px; display:grid; place-items:center; padding:0;
@@ -202,7 +193,6 @@ html[data-kk-theme="dark"]{
     margin-top:12px; border:0; border-radius:16px; padding:12px 34px;
     background:var(--navy); color:#fff; font-family:"Jua",sans-serif; font-size:20px;
   }
-  html[data-kk-theme="dark"] .next-btn{color:#141b2c}
   .hint-btn{
     background:none; border:0; color:var(--sub); font-size:14px; font-weight:800;
     text-decoration:underline; text-underline-offset:3px; padding:8px 12px;
@@ -562,7 +552,6 @@ thead tr:first-child th:first-child{background:var(--accent);color:#fff}
 .kk-logo .identity b{font-weight:inherit;display:block}
 .kk-logo .identity b svg{display:block;width:2.86em;margin:.025em auto 0}
 .kk-badge{background:#ffda4b;color:#091d51;border-radius:40px;padding:6px 14px;font-family:Jua,'Pretendard Variable',sans-serif;font-size:17px;white-space:nowrap}
-html[data-kk-theme="dark"] .kk-logo .identity>svg{color:#80adff}
 @media(max-width:760px){.kk-logo .identity{font-size:22px}.kk-badge{display:none}}
 
 .q-text{letter-spacing:-.01em;word-spacing:-.05em;text-wrap:balance}
@@ -646,6 +635,11 @@ html[data-kk-theme="dark"] .kk-logo .identity>svg{color:#80adff}
  ]
 }
 </script>
+<style>/* kk-light-cream 2026-12-27: 시간대별 다크모드 취소, 항상 밝은 크림 배경 */
+:root{color-scheme:light;--bg:#fffaf1}
+html{background:#fffaf1}
+body{background-color:#fffaf1}
+</style>
 </head>
 <body class="typing">
 <header><div class="bar"><a class="brand kk-logo" href="https://www.kkangdago.com/" aria-label="깡다고 홈"><span class="identity" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 122" fill="currentColor" aria-hidden="true">
@@ -990,11 +984,11 @@ function renderBanner(){
   var best=Math.max(state.bestScore||0,state.score||0);
   var nick=kkNickname();
   var nickLine=nick?'<button type="button" class="kk-nick-btn" onclick="askNickname(true)" aria-label="닉네임 바꾸기" title="닉네임 바꾸기">👤 <b>'+kkEsc(nick)+'</b> 님 <span aria-hidden="true">✏️</span></button>':'<button type="button" class="kk-nick-btn" onclick="askNickname(true)" aria-label="닉네임 정하기" title="닉네임 정하기">👤 닉네임 정하기 <span aria-hidden="true">✏️</span></button>';
-  var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";var rankLine="";
+  var line1=best>0?"🏆 내 최고점수 <b>"+fmt(best)+"점</b>":"🏆 내 최고점수 기록 없음";var rankLine="";
   var topLine="";
   if(state.level){
     if(state.topKey===kkRankKey()&&state.topLoaded&&!state.topError){
-      topLine=state.top?("🥇 이 단원 1위 <b>"+fmt(state.top.score)+"점</b> ("+kkEsc(state.top.nickname)+")"+(nick&&state.top.nickname===nick?" · 내 기록이에요":"")):"🥇 이 단원 1위 기록 없음 · 첫 기록에 도전해요";
+      topLine=state.top?("🥇 이 단원 1위 <b>"+fmt(state.top.score)+"점</b> ("+kkEsc(state.top.nickname)+")"+(nick&&state.top.nickname===nick?" · 내 기록이에요":"")):"🥇 이 단원 1위 기록 없음";
     }else if(state.topKey===kkRankKey()&&state.topError){
       topLine="🥇 이 단원 1위 불러오지 못했어요";
     }else topLine="🥇 이 단원 1위 불러오는 중…";
@@ -1011,11 +1005,11 @@ function renderBanner(){
   }else if(!nick){
     line2='<button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 정하고 내 순위 보기</button>';
   }else if(!state.bestScore){
-    line2="기록을 세우면 순위가 떠요";
+    line2="";
   }else{
     line2="순위 불러오는 중…";
   }
-  banner.innerHTML='<div class="kk-banner-col kk-banner-left"><span class="rank-main">'+line1+'</span>'+(rankLine?'<span class="rank-rank">'+rankLine+'</span>':"")+(((topLine?'<div class="rank-line rank-top">'+topLine+"</div>":"")).replace("이 단원 1위","1위").replace("이 단계 1위","1위").replace(" · 내 기록이에요"," · 내 기록"))+'</div><div class="kk-banner-col kk-banner-right">'+nickLine+(window.kkCoinChipHTML?window.kkCoinChipHTML():"")+'</div><p class="kk-privacy-notice" style="margin:8px 0 12px;color:#555;font-size:14px;line-height:1.5">닉네임·학년·점수는 서버에 저장돼 순위표에 보여요. 실명은 쓰지 마세요. 보호자와 함께 정해주세요. 정하지 않으면 브라우저에만 저장돼요.</p>'+(line2&&line2.indexOf("닉네임 정하고")<0?'<div class="rank-line kk-banner-foot">'+line2+"</div>":"");
+  banner.innerHTML='<div class="kk-banner-col kk-banner-left"><span class="rank-main">'+line1+'</span>'+(rankLine?'<span class="rank-rank">'+rankLine+'</span>':"")+(((topLine?'<div class="rank-line rank-top">'+topLine+"</div>":"")).replace("이 단원 1위","1위").replace("이 단계 1위","1위").replace(" · 내 기록이에요"," · 내 기록"))+'</div><div class="kk-banner-col kk-banner-right">'+nickLine+(window.kkCoinChipHTML?window.kkCoinChipHTML():"")+'</div>'+(line2&&line2.indexOf("닉네임 정하고")<0?'<div class="rank-line kk-banner-foot">'+line2+"</div>":"");
 }
 function fetchTop(force){
   if(!state.level) return Promise.resolve();
@@ -1117,7 +1111,7 @@ function askNickname(manual,context){
   if(document.getElementById("nickModal")) return;
   var wrap=document.createElement("div");
   wrap.id="nickModal"; wrap.className="nick-modal";
-  wrap.innerHTML='<div class="nick-card"><div class="nick-title">닉네임을 정해주세요</div>'+
+  wrap.innerHTML='<div class="nick-card"><div class="nick-title">닉네임을 정해주세요</div><p class="kk-privacy-notice" style="margin:8px 0 12px;color:#555;font-size:14px;line-height:1.5">닉네임·학년·점수는 서버에 저장돼 순위표에 보여요. 실명은 쓰지 마세요. 보호자와 함께 정해주세요. 정하지 않으면 브라우저에만 저장돼요.</p>'+
     '<p>순위에 이 이름이 떠요. 로그인 없이 한 번만 정하면 돼요.</p>'+
     '<input id="nickInput" maxlength="12" autocomplete="off" />'+
     '<div class="nick-grade-label">내 학년</div><div class="nick-grades" id="nickGrades">'+
@@ -1199,7 +1193,7 @@ function askNickname(manual,context){
   if(q&&!document.getElementById("bestBanner")){
     var banner=document.createElement("div");
     banner.className="best-banner"; banner.id="bestBanner";
-    banner.innerHTML="🏆 최고점수 <b>0점</b>";
+    banner.innerHTML="🏆 최고점수 기록 없음";
     q.parentNode.insertBefore(banner,q);
   }
 })();
@@ -1337,12 +1331,6 @@ var kkFromHistory=false;
 .coin-box .coin-save{width:100%;margin-top:18px;background:#f5b301;color:#5c3d00;border:0;border-radius:50px;padding:14px;font:900 18px Jua,'Pretendard Variable',sans-serif;cursor:pointer}
 .coin-box .coin-exchange{width:100%;margin-top:10px;background:#1249dc;color:#fff;border:0;border-radius:50px;padding:14px;font:900 18px Jua,'Pretendard Variable',sans-serif;cursor:pointer}
 .coin-box .coin-cancel{width:100%;margin-top:6px;background:none;border:0;padding:10px;font-weight:800;color:#6b7889;cursor:pointer;font-size:15px}
-html[data-kk-theme="dark"] .coin-card{background:linear-gradient(140deg,#3a2f10,#4a3a12);color:#ffe9a8}
-html[data-kk-theme="dark"] .coin-bal{color:#ffd244}
-html[data-kk-theme="dark"] .coin-goal{color:#f0d48a}
-html[data-kk-theme="dark"] .coin-note{color:#c9ab5e}
-html[data-kk-theme="dark"] .coin-box{background:#1b2748;color:#fff9e7}
-html[data-kk-theme="dark"] .coin-box input{background:#243258;color:#fff9e7;border-color:#3a4a7d}
 </style>
 <script>
 (function(){
@@ -1546,47 +1534,6 @@ body.kk-scroll-lock{overflow:hidden!important;overscroll-behavior:none;position:
 })();
 </script>
 <style>
-/* kk-time-theme 2026-12-27: 시간 기준 테마(07~19시 라이트/그 외 다크) — 기기 설정 무관.
-   기존 다크 변수가 뒤쪽 :root에 덮여 적용 안 되던 것을 밤에 실제로 적용하므로,
-   하드코딩 흰 카드·입력·노란 배너의 글자 대비를 남색 팔레트로 함께 맞춤 */
-html[data-kk-theme="light"]{color-scheme:light;background:#fffaf1}
-html[data-kk-theme="light"] body{color-scheme:light}
-html[data-kk-theme="dark"]{color-scheme:dark;background:#141b2c;
-  --good:#3ecf8e;--bad:#ff7a72;--coral:#ff8a7a;--mint:#3fd8b8;--blue:#6ea8ff}
-html[data-kk-theme="dark"] body{color-scheme:dark;
-  --accent:#d9621a;--soft:#472a18;--banner:linear-gradient(110deg,#5c3312,#7d471a)}
-html[data-kk-theme="dark"] header{border-bottom-color:#26334f}
-html[data-kk-theme="dark"] .sem-card,html[data-kk-theme="dark"] .q-card,
-html[data-kk-theme="dark"] .celebrate,html[data-kk-theme="dark"] .key,
-html[data-kk-theme="dark"] .choice:not(.right):not(.wrong),
-html[data-kk-theme="dark"] .stat,html[data-kk-theme="dark"] .grades button,
-html[data-kk-theme="dark"] .units-list,html[data-kk-theme="dark"] .examples,
-html[data-kk-theme="dark"] table,html[data-kk-theme="dark"] tbody,
-html[data-kk-theme="dark"] .speak-btn{background:var(--paper)}
-html[data-kk-theme="dark"] .grades button,html[data-kk-theme="dark"] .units-list,
-html[data-kk-theme="dark"] .examples{border-color:var(--line)}
-html[data-kk-theme="dark"] .best-banner{color:#22304a}
-html[data-kk-theme="dark"] .eyebrow{background:rgba(20,27,44,.55);color:#fff9e7}
-html[data-kk-theme="dark"] .switch{background:#1d2740}
-html[data-kk-theme="dark"] .switch a[aria-current]{background:#2a3a63;color:#cfe0ff}
-html[data-kk-theme="dark"] .termHead{background:#1a2438;color:#a9b6cf}
-html[data-kk-theme="dark"] .termHead a{color:#93b8ff}
-html[data-kk-theme="dark"] .unit{border-top-color:#26334f}
-html[data-kk-theme="dark"] .unit small{color:#8fa3c4}
-html[data-kk-theme="dark"] .lesson-row+.lesson-row,
-html[data-kk-theme="dark"] .sample+.sample{border-top-color:#26334f}
-html[data-kk-theme="dark"] .lesson a,html[data-kk-theme="dark"] .lesson summary,
-html[data-kk-theme="dark"] .lesson em,html[data-kk-theme="dark"] .pick em{color:#93b8ff}
-html[data-kk-theme="dark"] .lesson-row p,
-html[data-kk-theme="dark"] .solution p{color:var(--sub)}
-html[data-kk-theme="dark"] .choice.right{background:#173d2c;color:#5ee0a8;border-color:#1f9d6b}
-html[data-kk-theme="dark"] .choice.wrong{background:#47211f;color:#ff9d94;border-color:#e5484d}
-html[data-kk-theme="dark"] .trail select{background:var(--paper);border-color:var(--line);color:var(--ink)}
-html[data-kk-theme="dark"] .nick-card{background:var(--paper);color:var(--ink)}
-html[data-kk-theme="dark"] .nick-card input{background:#141b2c;color:var(--ink);border-color:var(--line)}
-html[data-kk-theme="dark"] .nick-grades button{background:#141b2c;color:var(--ink);border-color:var(--line)}
-html[data-kk-theme="dark"] .nick-grades button.sel{background:#24365e;color:#a9c6ff}
-html[data-kk-theme="dark"] .nick-btns button{background:#2a3a63;color:#eef2fb}
 </style>
 <!-- kk-wordchain 2026-12-27: 끝말잇기 전용 (typing 도메인, 타자 제거) -->
 <style>
