@@ -16,7 +16,11 @@
   });
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="light dark" />
+<meta name="color-scheme" content="light" />
+<meta name="theme-color" content="#fffaf1" />
+<script>/* kk-time-theme 2026-12-27: 07~19시 라이트, 그 외 다크 (기기 다크모드 무관, 로컬 시각 기준) */
+(function(){var L='#fffaf1',D='#141b2c';function apply(){var h=new Date().getHours(),t=(h>=7&&h<19)?'light':'dark',d=document.documentElement;if(d.getAttribute('data-kk-theme')!==t)d.setAttribute('data-kk-theme',t);d.style.colorScheme=t;d.style.backgroundColor=(t==='dark'?D:L);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',t);var tc=document.querySelector('meta[name="theme-color"]');if(tc)tc.setAttribute('content',t==='dark'?D:L);}apply();setInterval(apply,60000);document.addEventListener('visibilitychange',function(){if(!document.hidden)apply();});})();
+</script>
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20220%20122%22%20fill%3D%22%23103ff5%22%20aria-hidden%3D%22true%22%3E%0A%3Cpath%20d%3D%22M104%2031C108%2013%2084%2010%2066%2014C33%2019%208%2045%204%2073C0%20102%2026%20110%2056%2099C81%2090%20102%2069%20100%2048C99%2041%2093%2039%2084%2040L61%2045C48%2048%2044%2066%2057%2065L70%2062C60%2081%2027%2084%2037%2060C44%2043%2061%2036%2074%2039C90%2043%20101%2040%20104%2031Z%22%2F%3E%0A%3Cpath%20fill-rule%3D%22evenodd%22%20d%3D%22M151%2020C127%2020%20105%2042%20102%2065C99%2086%20115%2091%20133%2087C155%2083%20177%2061%20178%2039C179%2025%20168%2019%20151%2020ZM144%2043C161%2040%20147%2066%20135%2066C121%2067%20132%2045%20144%2043Z%22%2F%3E%0A%3Cpath%20d%3D%22M181%2041L193%2010C199%20-4%20225%20-2%20216%2016L198%2048C191%2060%20174%2056%20181%2041ZM185%2057C201%2055%20196%2076%20181%2078C166%2080%20170%2060%20185%2057Z%22%2F%3E%0A%3Cpath%20fill%3D%22%23ffd426%22%20d%3D%22M20%20116Q109%2082%20198%2083L196%2078Q194%2072%20201%2075L218%2086Q222%2090%20216%2093L195%20104Q189%20106%20191%20100L194%2095Q112%2093%2021%20121Q15%20122%2020%20116Z%22%2F%3E%3C%2Fsvg%3E">
 <title>초등 타자 연습 | 한글 타자 게임 – 깡다고</title>
 <meta name="description" content="초등 타자 연습 게임이에요. 낱말·문장·속담을 단계별로 따라 치며 속도와 정확도를 무료로 재고 최고 기록과 랭킹에 도전하세요." />
@@ -37,12 +41,11 @@
     --good:#1a9e6b; --bad:#e5484d; --shadow:0 6px 0 rgba(34,48,74,.12);
     --grid:rgba(58,134,255,.07);
   }
-  @media (prefers-color-scheme: dark){
-    :root{
+  /* kk-time-theme: 기존 기기 다크 규칙을 시간 기준 밤 테마로 변환 */
+html[data-kk-theme="dark"]{
       --bg:#141b2c; --paper:#1d2740; --ink:#eef2fb; --sub:#a9b6cf; --line:#31405f;
       --navy:#9db9ea; --shadow:0 6px 0 rgba(0,0,0,.35); --grid:rgba(140,175,255,.06);
     }
-  }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
   html{scroll-behavior:smooth}
   body{
@@ -116,7 +119,7 @@
     font-size:13.5px; font-weight:800; color:var(--sub); min-height:36px;
   }
   .timer-seg button.sel{background:var(--navy); color:#fff}
-  @media (prefers-color-scheme: dark){ .timer-seg button.sel{color:#141b2c} }
+  html[data-kk-theme="dark"] .timer-seg button.sel{color:#141b2c}
   .sound-btn{
     background:var(--paper); border:2px solid var(--line); border-radius:999px;
     width:44px; height:44px; font-size:18px; display:grid; place-items:center; padding:0;
@@ -200,7 +203,7 @@
     margin-top:12px; border:0; border-radius:16px; padding:12px 34px;
     background:var(--navy); color:#fff; font-family:"Jua",sans-serif; font-size:20px;
   }
-  @media (prefers-color-scheme: dark){ .next-btn{color:#141b2c} }
+  html[data-kk-theme="dark"] .next-btn{color:#141b2c}
   .hint-btn{
     background:none; border:0; color:var(--sub); font-size:14px; font-weight:800;
     text-decoration:underline; text-underline-offset:3px; padding:8px 12px;
@@ -560,7 +563,7 @@ thead tr:first-child th:first-child{background:var(--accent);color:#fff}
 .kk-logo .identity b{font-weight:inherit;display:block}
 .kk-logo .identity b svg{display:block;width:2.86em;margin:.025em auto 0}
 .kk-badge{background:#ffda4b;color:#091d51;border-radius:40px;padding:6px 14px;font-family:Jua,'Pretendard Variable',sans-serif;font-size:17px;white-space:nowrap}
-@media(prefers-color-scheme:dark){.kk-logo .identity>svg{color:#80adff}}
+html[data-kk-theme="dark"] .kk-logo .identity>svg{color:#80adff}
 @media(max-width:760px){.kk-logo .identity{font-size:22px}.kk-badge{display:none}}
 
 .q-text{letter-spacing:-.01em;word-spacing:-.05em;text-wrap:balance}
@@ -916,8 +919,8 @@ function renderBanner(){
   var banner=document.getElementById("bestBanner"); if(!banner) return;
   var best=Math.max(state.bestScore||0,state.score||0);
   var nick=kkNickname();
-  var nickLine=nick?'<div class="rank-nick"><span class="rank-nick-name">👤 내 닉네임: <b>'+kkEsc(nick)+'</b> 님</span><button type="button" class="rank-btn" onclick="askNickname(true)">닉네임 바꾸기</button></div>':"";
-  var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";
+  var nickLine=nick?'<button type="button" class="kk-nick-btn" onclick="askNickname(true)" aria-label="닉네임 바꾸기" title="닉네임 바꾸기">👤 <b>'+kkEsc(nick)+'</b> 님 <span aria-hidden="true">✏️</span></button>':'<button type="button" class="kk-nick-btn" onclick="askNickname(true)" aria-label="닉네임 정하기" title="닉네임 정하기">👤 닉네임 정하기 <span aria-hidden="true">✏️</span></button>';
+  var line1="🏆 내 최고점수 <b>"+fmt(best)+"점</b>";var rankLine="";
   var topLine="";
   if(state.level){
     if(state.topKey===kkRankKey()&&state.topLoaded&&!state.topError){
@@ -930,7 +933,7 @@ function renderBanner(){
   if(kkPractice()){
     line2=kkChallenge()?"도전 모드예요. 점수는 1.2배지만 순위는 자기 학년 단계에서만 올라가요":"연습 모드예요. 순위는 자기 학년 단계에서만 올라가요";
   }else if(state.rank && state.rankKey===kkRankKey()){
-    line1+=" · <b>"+state.rank.rank+"위</b> / 전체 "+fmt(Math.max(state.rank.total,state.rank.rank))+"명";
+    rankLine="🎖️ <b>"+state.rank.rank+"위</b> / 전체 "+fmt(Math.max(state.rank.total,state.rank.rank))+"명";
     if(state.rank.nextScore!=null)
       line2="⬆️ "+(state.rank.rank-1)+"위 "+kkEsc(state.rank.nextName)+"("+fmt(state.rank.nextScore)+"점)까지 <b>"+fmt(state.rank.nextScore-state.bestScore+1)+"점</b> 남았어요";
     else if(state.rank.total>1) line2="👑 현재 1등이에요. 기록을 지켜보세요!";
@@ -942,7 +945,7 @@ function renderBanner(){
   }else{
     line2="순위 불러오는 중…";
   }
-  banner.innerHTML=nickLine+(window.kkCoinChipHTML?'<div class="rank-nick">'+window.kkCoinChipHTML()+'</div>':"")+line1+(topLine?'<div class="rank-line rank-top">'+topLine+"</div>":"")+(line2?'<div class="rank-line">'+line2+"</div>":"");
+  banner.innerHTML='<div class="kk-banner-col kk-banner-left"><span class="rank-main">'+line1+'</span>'+(rankLine?'<span class="rank-rank">'+rankLine+'</span>':"")+(((topLine?'<div class="rank-line rank-top">'+topLine+"</div>":"")).replace("이 단원 1위","1위").replace("이 단계 1위","1위").replace(" · 내 기록이에요"," · 내 기록"))+'</div><div class="kk-banner-col kk-banner-right">'+nickLine+(window.kkCoinChipHTML?window.kkCoinChipHTML():"")+'</div>'+(line2&&line2.indexOf("닉네임 정하고")<0?'<div class="rank-line kk-banner-foot">'+line2+"</div>":"");
 }
 function fetchTop(force){
   if(!state.level) return Promise.resolve();
@@ -1264,7 +1267,12 @@ var kkFromHistory=false;
 .coin-box .coin-save{width:100%;margin-top:18px;background:#f5b301;color:#5c3d00;border:0;border-radius:50px;padding:14px;font:900 18px Jua,'Pretendard Variable',sans-serif;cursor:pointer}
 .coin-box .coin-exchange{width:100%;margin-top:10px;background:#1249dc;color:#fff;border:0;border-radius:50px;padding:14px;font:900 18px Jua,'Pretendard Variable',sans-serif;cursor:pointer}
 .coin-box .coin-cancel{width:100%;margin-top:6px;background:none;border:0;padding:10px;font-weight:800;color:#6b7889;cursor:pointer;font-size:15px}
-@media(prefers-color-scheme:dark){.coin-card{background:linear-gradient(140deg,#3a2f10,#4a3a12);color:#ffe9a8}.coin-bal{color:#ffd244}.coin-goal{color:#f0d48a}.coin-note{color:#c9ab5e}.coin-box{background:#1b2748;color:#fff9e7}.coin-box input{background:#243258;color:#fff9e7;border-color:#3a4a7d}}
+html[data-kk-theme="dark"] .coin-card{background:linear-gradient(140deg,#3a2f10,#4a3a12);color:#ffe9a8}
+html[data-kk-theme="dark"] .coin-bal{color:#ffd244}
+html[data-kk-theme="dark"] .coin-goal{color:#f0d48a}
+html[data-kk-theme="dark"] .coin-note{color:#c9ab5e}
+html[data-kk-theme="dark"] .coin-box{background:#1b2748;color:#fff9e7}
+html[data-kk-theme="dark"] .coin-box input{background:#243258;color:#fff9e7;border-color:#3a4a7d}
 </style>
 <script>
 (function(){
@@ -1388,5 +1396,127 @@ function init(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
 </script>
+<style>
+/* kk-choice-reset 2026-12-27: 이전 선택 강조 잔류 방지 — 터치 sticky hover 차단, 새 문제 직후 커서 아래 버튼 hover 억제, 마우스/터치 포커스 링 제거(키보드 :focus-visible 유지) */
+.choices.kk-no-hover .choice:hover:not(:disabled){border-color:var(--line);transform:none}
+@media (hover:none){.choice:hover:not(:disabled){border-color:var(--line);transform:none}}
+.choice:focus:not(:focus-visible){outline:none}
+</style>
+<style>
+/* kk-banner-2col 2026-12-27: 배너 2열(왼쪽 최고점수·순위·1위 / 오른쪽 닉네임·코인) + 하단 추격 문구 */
+#bestBanner.best-banner{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);column-gap:10px;row-gap:1px;align-items:start;text-align:left;font-size:14px;line-height:1.3;padding:6px 12px;margin:0 0 8px;border-radius:14px;background:var(--yellow,#ffd94d)}
+#bestBanner .kk-banner-col{display:flex;flex-direction:column;gap:0;min-width:0}
+#bestBanner .kk-banner-left{align-items:flex-start}
+#bestBanner .kk-banner-right{align-items:flex-end;text-align:right;border-left:1px solid rgba(0,0,0,.14);padding-left:10px}
+#bestBanner .rank-main{font-size:16px;line-height:1.22;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#bestBanner .rank-rank{font-size:13.5px;line-height:1.25;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#bestBanner .rank-line{font-size:13.5px;line-height:1.25;margin:0;max-width:100%}
+#bestBanner .kk-banner-foot{grid-column:1/-1;text-align:center;font-size:13px;line-height:1.25;border-top:1px dashed rgba(0,0,0,.14);padding-top:2px}
+#bestBanner .kk-nick-btn{display:inline-flex;align-items:center;gap:3px;font:inherit;font-size:14px;line-height:1.25;background:transparent;border:0;color:inherit;cursor:pointer;padding:2px 0;min-height:26px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#bestBanner .kk-nick-btn:active{opacity:.55}
+#bestBanner .kk-nick-btn>*{flex:0 0 auto}
+#bestBanner .kk-nick-btn b{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bestBanner .kk-coin-chip{padding:1px 9px;font-size:13px;white-space:nowrap}
+#bestBanner .rank-btn{font-size:13px;min-height:0;line-height:1.3;padding:0}
+</style>
+<!-- kk-scroll-lock: 퀴즈 화면이 열려 있는 동안 배경 스크롤 잠금 -->
+<style>
+html.kk-scroll-lock{overflow:hidden!important;overscroll-behavior:none;scroll-behavior:auto!important}
+body.kk-scroll-lock{overflow:hidden!important;overscroll-behavior:none;position:fixed;left:0;right:0;width:100%}
+#game.on{overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:manipulation}
+</style>
+<script>
+(function(){
+  var game=document.getElementById("game");
+  if(!game) return;
+  var locked=false;
+  function fit(){
+    if(!locked) return;
+    var vh=(window.visualViewport&&window.visualViewport.height)||window.innerHeight;
+    var top=game.getBoundingClientRect().top;
+    game.style.maxHeight=Math.max(200,vh-top-12)+"px";
+  }
+  function lock(){
+    if(locked){ fit(); return; }
+    locked=true;
+    document.body.style.top=(-(window.scrollY||0))+"px";
+    document.documentElement.classList.add("kk-scroll-lock");
+    document.body.classList.add("kk-scroll-lock");
+    game.scrollTop=0;
+    fit();
+  }
+  function unlock(){
+    if(!locked) return;
+    locked=false;
+    var y=-parseInt(document.body.style.top||"0",10)||0;
+    document.documentElement.classList.remove("kk-scroll-lock");
+    document.body.classList.remove("kk-scroll-lock");
+    document.body.style.top="";
+    game.style.maxHeight="";
+    window.scrollTo(0,y);
+  }
+  function sync(){
+    if(game.classList.contains("on")) lock(); else unlock();
+  }
+  new MutationObserver(sync).observe(game,{attributes:true,attributeFilter:["class"]});
+  /* 새 문제가 나오면 게임 영역을 맨 위로 (이전 문제에서 내려둔 위치에 머물지 않게) */
+  var q=document.getElementById("qText")||document.getElementById("targetText");
+  if(q) new MutationObserver(function(){ if(locked) game.scrollTop=0; })
+    .observe(q,{childList:true,characterData:true,subtree:true});
+  window.addEventListener("resize",fit);
+  if(window.visualViewport) window.visualViewport.addEventListener("resize",fit);
+  /* 모바일 터치로 배경이 밀리지 않게: 게임 내부·모달·입력칸 밖의 touchmove 차단 */
+  document.addEventListener("touchmove",function(e){
+    if(!locked) return;
+    var t=e.target;
+    if(t&&t.closest&&t.closest("#game,.overlay,.nick-modal,.coin-modal,input,textarea,select")) return;
+    e.preventDefault();
+  },{passive:false});
+  sync();
+})();
+</script>
+<style>
+/* kk-time-theme 2026-12-27: 시간 기준 테마(07~19시 라이트/그 외 다크) — 기기 설정 무관.
+   기존 다크 변수가 뒤쪽 :root에 덮여 적용 안 되던 것을 밤에 실제로 적용하므로,
+   하드코딩 흰 카드·입력·노란 배너의 글자 대비를 남색 팔레트로 함께 맞춤 */
+html[data-kk-theme="light"]{color-scheme:light;background:#fffaf1}
+html[data-kk-theme="light"] body{color-scheme:light}
+html[data-kk-theme="dark"]{color-scheme:dark;background:#141b2c;
+  --good:#3ecf8e;--bad:#ff7a72;--coral:#ff8a7a;--mint:#3fd8b8;--blue:#6ea8ff}
+html[data-kk-theme="dark"] body{color-scheme:dark;
+  --accent:#d9621a;--soft:#472a18;--banner:linear-gradient(110deg,#5c3312,#7d471a)}
+html[data-kk-theme="dark"] header{border-bottom-color:#26334f}
+html[data-kk-theme="dark"] .sem-card,html[data-kk-theme="dark"] .q-card,
+html[data-kk-theme="dark"] .celebrate,html[data-kk-theme="dark"] .key,
+html[data-kk-theme="dark"] .choice:not(.right):not(.wrong),
+html[data-kk-theme="dark"] .stat,html[data-kk-theme="dark"] .grades button,
+html[data-kk-theme="dark"] .units-list,html[data-kk-theme="dark"] .examples,
+html[data-kk-theme="dark"] table,html[data-kk-theme="dark"] tbody,
+html[data-kk-theme="dark"] .speak-btn{background:var(--paper)}
+html[data-kk-theme="dark"] .grades button,html[data-kk-theme="dark"] .units-list,
+html[data-kk-theme="dark"] .examples{border-color:var(--line)}
+html[data-kk-theme="dark"] .best-banner{color:#22304a}
+html[data-kk-theme="dark"] .eyebrow{background:rgba(20,27,44,.55);color:#fff9e7}
+html[data-kk-theme="dark"] .switch{background:#1d2740}
+html[data-kk-theme="dark"] .switch a[aria-current]{background:#2a3a63;color:#cfe0ff}
+html[data-kk-theme="dark"] .termHead{background:#1a2438;color:#a9b6cf}
+html[data-kk-theme="dark"] .termHead a{color:#93b8ff}
+html[data-kk-theme="dark"] .unit{border-top-color:#26334f}
+html[data-kk-theme="dark"] .unit small{color:#8fa3c4}
+html[data-kk-theme="dark"] .lesson-row+.lesson-row,
+html[data-kk-theme="dark"] .sample+.sample{border-top-color:#26334f}
+html[data-kk-theme="dark"] .lesson a,html[data-kk-theme="dark"] .lesson summary,
+html[data-kk-theme="dark"] .lesson em,html[data-kk-theme="dark"] .pick em{color:#93b8ff}
+html[data-kk-theme="dark"] .lesson-row p,
+html[data-kk-theme="dark"] .solution p{color:var(--sub)}
+html[data-kk-theme="dark"] .choice.right{background:#173d2c;color:#5ee0a8;border-color:#1f9d6b}
+html[data-kk-theme="dark"] .choice.wrong{background:#47211f;color:#ff9d94;border-color:#e5484d}
+html[data-kk-theme="dark"] .trail select{background:var(--paper);border-color:var(--line);color:var(--ink)}
+html[data-kk-theme="dark"] .nick-card{background:var(--paper);color:var(--ink)}
+html[data-kk-theme="dark"] .nick-card input{background:#141b2c;color:var(--ink);border-color:var(--line)}
+html[data-kk-theme="dark"] .nick-grades button{background:#141b2c;color:var(--ink);border-color:var(--line)}
+html[data-kk-theme="dark"] .nick-grades button.sel{background:#24365e;color:#a9c6ff}
+html[data-kk-theme="dark"] .nick-btns button{background:#2a3a63;color:#eef2fb}
+</style>
 </body>
 </html>
