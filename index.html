@@ -1009,7 +1009,7 @@ function renderBanner(){
   }else{
     line2="순위 불러오는 중…";
   }
-  banner.innerHTML='<div class="kk-banner-col kk-banner-left"><span class="rank-main">'+line1+'</span>'+(rankLine?'<span class="rank-rank">'+rankLine+'</span>':"")+(((topLine?'<div class="rank-line rank-top">'+topLine+"</div>":"")).replace("이 단원 1위","1위").replace("이 단계 1위","1위").replace(" · 내 기록이에요"," · 내 기록"))+'</div><div class="kk-banner-col kk-banner-right">'+nickLine+(window.kkCoinChipHTML?window.kkCoinChipHTML():"")+'</div>'+(line2&&line2.indexOf("닉네임 정하고")<0?'<div class="rank-line kk-banner-foot">'+line2+"</div>":"");
+  banner.innerHTML='<div class="kk-banner-col kk-banner-left"><span class="rank-main">'+line1+'</span>'+(rankLine?'<span class="rank-rank">'+rankLine+'</span>':"")+(((topLine?'<div class="rank-line rank-top">'+topLine+"</div>":"")).replace("이 단원 1위","1위").replace("이 단계 1위","1위").replace(" · 내 기록이에요"," · 내 기록"))+'</div><div class="kk-banner-col kk-banner-right">'+nickLine+(window.kkCoinChipHTML?window.kkCoinChipHTML():"")+'</div><p class="kk-privacy-notice" style="margin:8px 0 12px;color:#555;font-size:14px;line-height:1.5">닉네임·학년·점수는 서버에 저장돼 순위표에 보여요. 실명은 쓰지 마세요. 보호자와 함께 정해주세요. 정하지 않으면 브라우저에만 저장돼요.</p>'+(line2&&line2.indexOf("닉네임 정하고")<0?'<div class="rank-line kk-banner-foot">'+line2+"</div>":"");
 }
 function fetchTop(force){
   if(!state.level) return Promise.resolve();
