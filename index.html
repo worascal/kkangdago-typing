@@ -776,10 +776,10 @@ function startLevel(id,unitName){
   $("levelTitle").innerHTML=state.level.badge+" 단계<small>"+(state.unitName||state.level.topics)+"</small>";
   
   $("bestV").textContent=getBest(id)?getBest(id)+"타/분":"-";
-  window.scrollTo(0,0);nextTarget();startTimer();updateStats();
+  window.scrollTo({top:0,left:0,behavior:"instant"});nextTarget();startTimer();updateStats();
   setTimeout(function(){$("typeInput").focus();},50);
 }
-function goHome(){stopTimer();$("overlay").classList.remove("on");$("game").classList.remove("on");$("home").style.display="";renderLevels();window.scrollTo(0,0);}
+function goHome(){stopTimer();$("overlay").classList.remove("on");$("game").classList.remove("on");$("home").style.display="";renderLevels();window.scrollTo({top:0,left:0,behavior:"instant"});}
 function nextTarget(){
   if(!state.queue.length)state.queue=shuffle(state.level.pool);
   var prevTarget=state.target;
@@ -1511,7 +1511,7 @@ body.kk-scroll-lock{overflow:hidden!important;overscroll-behavior:none;position:
     document.body.classList.remove("kk-scroll-lock");
     document.body.style.top="";
     game.style.maxHeight="";
-    window.scrollTo(0,y);
+    window.scrollTo({top:y,left:0,behavior:"instant"});
   }
   function sync(){
     if(game.classList.contains("on")) lock(); else unlock();
@@ -1765,7 +1765,7 @@ function wcStart(id){
   wcMsg("컴퓨터가 먼저 냈어요. 이어보세요!","");
   wcRender();
   if(typeof syncRank==="function")syncRank();
-  window.scrollTo(0,0);
+  window.scrollTo({top:0,left:0,behavior:"instant"});
   wcStartTimer();
   setTimeout(function(){inp.focus();},60);
 }
@@ -1776,7 +1776,7 @@ function wcGoHome(){
   var banner=$("bestBanner"),slot=$("wcHomeBannerSlot");
   if(banner&&slot)slot.appendChild(banner);
   $("home").style.display="";
-  window.scrollTo(0,0);
+  window.scrollTo({top:0,left:0,behavior:"instant"});
 }
 function wcBuild(){
   if($("wcHome"))return;
@@ -1843,5 +1843,49 @@ else wcBuild();
 })();
 </script>
 
+
+<!-- kk-scroll-top-fix 2026-12-28: 퀴즈 진입 시 상단 고정 (smooth 스크롤+잠금 경합 방지) -->
+<style>html.kk-scroll-lock{scroll-behavior:auto!important}</style>
+<script>
+(function(){
+  function toTop(game){
+    if(document.activeElement&&/INPUT|TEXTAREA/.test(document.activeElement.tagName))return;
+    var de=document.documentElement;
+    var prev=de.style.scrollBehavior;
+    de.style.scrollBehavior="auto";
+    window.scrollTo({top:0,left:0,behavior:"instant"});
+    de.scrollTop=0;
+    if(document.body){
+      document.body.scrollTop=0;
+      if(document.body.classList.contains("kk-scroll-lock"))document.body.style.top="0px";
+    }
+    if(game)game.scrollTop=0;
+    de.style.scrollBehavior=prev;
+    window.dispatchEvent(new Event("resize"));
+  }
+  function watch(el){
+    if(!el)return;
+    new MutationObserver(function(){
+      if(!el.classList.contains("on"))return;
+      toTop(el);
+      requestAnimationFrame(function(){toTop(el);});
+      setTimeout(function(){toTop(el);},120);
+    }).observe(el,{attributes:true,attributeFilter:["class"]});
+  }
+  watch(document.getElementById("game"));
+  watch(document.getElementById("wcGame"));
+  /* 포털 오늘의 도전 모달: 열릴 때 내부 스크롤 맨 위 */
+  new MutationObserver(function(muts){
+    muts.forEach(function(m){
+      m.addedNodes.forEach(function(n){
+        if(n.nodeType!==1)return;
+        var box=n.classList&&n.classList.contains("daily-modal")?n.querySelector(".daily-box")
+               :(n.querySelector?n.querySelector(".daily-modal .daily-box"):null);
+        if(box)box.scrollTop=0;
+      });
+    });
+  }).observe(document.body,{childList:true});
+})();
+</script>
 </body>
 </html>
