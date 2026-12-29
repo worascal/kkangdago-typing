@@ -1686,6 +1686,9 @@ function wcStartTimer(){
 }
 function wcFinish(won,title){
   if(wc.over)return;wc.over=true;wcStopTimer();
+  /* kk-wc-win-bonus: 컴퓨터가 막히면 승리 보너스 1000 + 이은 단어 수×50 */
+  wc.winBonus=won?(1000+wc.count*50):0;
+  if(wc.winBonus)wc.score+=wc.winBonus;
   state.score=wc.score;state.bestStreak=Math.min(wc.count,10);
   var isBest=(typeof recordBest==="function")?recordBest():false;
   $("wcInput").disabled=true;$("wcSubmit").disabled=true;
@@ -1693,6 +1696,7 @@ function wcFinish(won,title){
   $("wcEndMeme").textContent=won||wc.count>=10?"줴줴이야~":"L을 가져가~~ 줴줴이야~";
   $("wcEndTitle").textContent=title;
   $("wcEndText").innerHTML="끝말잇기 <b>"+wc.count+"개</b>를 이었어요 · 점수 <b>"+wc.score.toLocaleString("ko-KR")+"점</b>"
+    +(wc.winBonus?"<br>🏆 승리 보너스 <b>+"+wc.winBonus.toLocaleString("ko-KR")+"점</b> (기본 1,000 + "+wc.count+"개×50)":"")
     +(isBest?"<br>새 최고 기록이에요! 🎉":(state.bestScore?"<br>최고 기록은 "+state.bestScore.toLocaleString("ko-KR")+"점이에요.":""));
   wcRender();
 }
@@ -1746,7 +1750,7 @@ function wcHint(){
 }
 function wcStart(){
   wc.id="wall";wc.tier=WC_TIER;wc.words=wcWords();wc.byFirst=wcByFirst(wc.words);
-  wc.used={};wc.history=[];wc.count=0;wc.score=0;wc.over=false;wc.hints=0;wc.revived=false;
+  wc.used={};wc.history=[];wc.count=0;wc.score=0;wc.over=false;wc.hints=0;wc.revived=false;wc.winBonus=0;
   state.level={id:"wall",badge:wc.tier.badge,topics:"끝말잇기"};
   state.unitName="끝말잇기";state.score=0;state.bestStreak=0;
   state.bestKey="kk-best-typing-wall-끝말잇기";
@@ -1795,7 +1799,7 @@ function wcBuild(){
   wcHome.id="wcHome";
   wcHome.innerHTML='<div id="wcHomeBannerSlot"></div><div class="wc-cards">'
     +'<button type="button" class="wc-card" data-wc="wall"><span class="wc-badge" style="background:'+WC_TIER.color+'">'+WC_TIER.badge+'</span><span><b>끝말잇기 도전</b><small>'+WC_TIER.desc+'</small></span><span class="wc-go">도전하기 →</span></button>'
-    +'</div><p class="wc-rules">컴퓨터와 번갈아 단어를 이어요. 같은 단어는 다시 쓸 수 없고, 두 글자 이상 명사만 돼요. 두음법칙(리본→이본처럼)도 인정해요. 사전에 없는 단어는 인정되지 않으니, 막히면 힌트를 써보세요. 단어 사전은 국립국어원 한국어기초사전(CC BY-SA)을 바탕으로 만들었어요.</p>';
+    +'</div><p class="wc-rules">컴퓨터와 번갈아 단어를 이어요. 같은 단어는 다시 쓸 수 없고, 두 글자 이상 명사만 돼요. 두음법칙(리본→이본처럼)도 인정해요. 사전에 없는 단어는 인정되지 않으니, 막히면 힌트를 써보세요. 컴퓨터가 단어를 못 대면 승리 보너스(1,000점 + 이은 단어 수×50점)를 받아요. 단어 사전은 국립국어원 한국어기초사전(CC BY-SA)을 바탕으로 만들었어요.</p>';
   var pickEl=document.querySelector(".pick");
   pickEl.parentNode.insertBefore(wcHome,pickEl.nextSibling);
   var wcGame=document.createElement("section");
