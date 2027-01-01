@@ -1038,9 +1038,9 @@ function kkPaintUnitTops(){
     var top=kkUnitTops?kkUnitTops[levelId+"|"+unit]:null;
     if(!mine&&!top) return;
     var parts=[];
-    if(mine) parts.push("내 최고 "+fmt(mine)+"점");
-    if(top) parts.push("1위 "+fmt(top.score)+"점 ("+top.nickname+")");
-    var em=document.createElement("em"); em.className="kk-unit-top"; em.textContent=parts.join(" · ");
+    if(top) parts.push("🥇 1위 "+fmt(top.score)+"점 ("+top.nickname+")");
+    if(mine) parts.push("🏆 내 최고 "+fmt(mine)+"점");
+    var em=document.createElement("em"); em.className="kk-unit-top"; em.textContent=parts.join("\n"); /* kk-unit-two-lines */
     span.appendChild(em);
   });
 }
@@ -1174,7 +1174,7 @@ function askNickname(manual,context){
   ".best-banner .rank-nick .rank-btn{white-space:nowrap;font-size:.88em}"+
   ".best-banner .rank-top{font-size:clamp(15px,4vw,18px)}"+
   ".unit span{flex-wrap:wrap}"+
-  ".unit .kk-unit-top{flex:1 0 100%;font-style:normal;font-size:12px;font-weight:700;color:#667998;line-height:1.35}"+
+  ".unit .kk-unit-top{flex:1 0 100%;font-style:normal;font-size:12px;font-weight:700;color:#667998;line-height:1.45;white-space:pre-line;word-break:keep-all;overflow-wrap:anywhere}"+
   ".nick-modal{position:fixed;inset:0;background:rgba(20,24,40,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:20px}"+
   ".nick-card{background:#fff;border-radius:20px;padding:24px;max-width:360px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.3)}"+
   ".nick-title{font-family:\"Jua\",sans-serif;font-size:26px;margin-bottom:6px}"+
